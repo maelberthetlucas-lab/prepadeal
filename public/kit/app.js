@@ -18,14 +18,6 @@
     return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
   }
 
-  // Filigrane : l'e-mail de l'acheteur répété en diagonale sur tout l'écran.
-  function watermark(email) {
-    var t = escapeHtml(email);
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240">' +
-      '<text x="20" y="150" transform="rotate(-24 210 120)" font-family="Arial, sans-serif" font-size="17" fill="#0F1B2D">' + t + "</text></svg>";
-    document.getElementById("watermark").style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
-  }
-
   // Freins à la copie : sélection, clic droit, copier, glisser, raccourcis d'impression et d'enregistrement.
   function protect() {
     var app = document.getElementById("app");
@@ -51,7 +43,6 @@
   document.getElementById("logout").addEventListener("click", function () {
     fetch("/api/logout", { method: "POST", credentials: "same-origin" }).then(function () { location.replace("/connexion.html"); });
   });
-  watermark(LICENCE);
   protect();
   var THEMES = KIT.themes, QS = KIT.questions, GLOSS = KIT.glossary;
   var themeName = {};

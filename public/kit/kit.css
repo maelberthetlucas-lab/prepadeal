@@ -75,7 +75,6 @@
 /* Protection du contenu */
 .protected{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .protected input,.protected select{-webkit-user-select:text;user-select:text}
-.watermark{position:fixed;inset:0;pointer-events:none;z-index:50;background-repeat:repeat;opacity:.13}
 .licence{font-size:12px;color:var(--soft);font-style:italic}
 .who-out{font:inherit;font-size:13px;color:var(--soft);background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px;margin-left:6px}
 @media print{body *{display:none!important}body::after{content:"Impression désactivée : ce contenu est personnel.";display:block;padding:40px;font:16px Arial}}
