@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Connexion – Prépa Deal</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+.login{max-width:460px;margin:0 auto;padding:40px 24px 88px;display:flex;flex-direction:column;gap:20px}
+.login form{display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px}
+.login label{font-weight:600;font-size:14px}
+.login input{height:50px;padding:0 14px;font:inherit;font-size:16px;border:1.5px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}
+#code{text-transform:uppercase;letter-spacing:2px}
+.msg{font-size:15px;border-radius:8px;padding:12px 14px}
+.msg.err{background:#FDF2EC;color:#7C2D12}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="logo" href="./">Prépa Deal</a>
+</header>
+<main class="login">
+  <h1 style="font-size:36px;letter-spacing:-1px">Accéder à mon kit</h1>
+  <p class="lead" style="font-size:17px">Connecte-toi avec ton adresse e-mail et le code d'accès personnel que tu as reçu après ton paiement.</p>
+  <form id="f" novalidate>
+    <label for="email">Adresse e-mail</label>
+    <input id="email" type="email" autocomplete="email" required>
+    <label for="code">Code d'accès</label>
+    <input id="code" type="text" autocomplete="one-time-code" placeholder="ABCD-EFGH" maxlength="12" required>
+    <button class="btn" type="submit" id="go">Se connecter</button>
+    <div class="msg err" id="err" role="alert" hidden></div>
+  </form>
+  <p class="small">Ton accès est personnel et fonctionne sur 2 appareils au maximum (par exemple ton ordinateur et ton téléphone).</p>
+  <p class="small">Pas encore de code ? <a href="./#inscription">Demande ton accès au kit</a>.</p>
+</main>
+<footer>
+  <div class="wrap">
+    <span>© 2026 Prépa Deal</span>
+    <a href="mentions-legales.html">Mentions légales et contact</a>
+  </div>
+</footer>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var retour = params.get("retour");
+  if (!retour || retour.indexOf("/kit/") !== 0) retour = "/kit/";
+  var err = document.getElementById("err"), go = document.getElementById("go");
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    err.hidden = true;
+    go.disabled = true; go.textContent = "Connexion…";
+    fetch("/api/login", {
+      method: "POST", credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: document.getElementById("email").value, code: document.getElementById("code").value })
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (res.ok) { location.replace(retour); return; }
+        err.textContent = res.d.error || "Connexion impossible.";
+        err.hidden = false;
+      })
+      .catch(function () { err.textContent = "Connexion impossible. Vérifie ta connexion internet."; err.hidden = false; })
+      .then(function () { go.disabled = false; go.textContent = "Se connecter"; });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mon kit – Prépa Deal</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<header class="wrap app-top">
+  <div><span class="logo">Prépa Deal</span><span class="badge">Mon kit</span></div>
+  <span class="small" id="who">Connexion…</span>
+</header>
+
+<div id="loading" class="wrap" style="padding:80px 24px;text-align:center;color:var(--soft)">Chargement de ton kit…</div>
+<main class="wrap protected" id="app" style="padding-bottom:80px" hidden>
+  <nav class="tabs" role="tablist" aria-label="Sections du kit">
+    <button class="tab" role="tab" id="tab-questions" aria-controls="panel-questions" aria-selected="true">Questions</button>
+    <button class="tab" role="tab" id="tab-drill" aria-controls="panel-drill" aria-selected="false">Entraînement</button>
+    <button class="tab" role="tab" id="tab-gloss" aria-controls="panel-gloss" aria-selected="false">Glossaire FR – EN</button>
+    <button class="tab" role="tab" id="tab-files" aria-controls="panel-files" aria-selected="false">Cas LBO Excel</button>
+    <button class="tab" role="tab" id="tab-guide" aria-controls="panel-guide" aria-selected="false">Mode d'emploi</button>
+  </nav>
+
+  <!-- Questions -->
+  <section class="panel" id="panel-questions" role="tabpanel" aria-labelledby="tab-questions">
+    <div class="progress-wrap">
+      <div><div class="progress-big" id="prog-num">0 / 150</div><div class="small">questions maîtrisées</div></div>
+      <div class="bar" aria-hidden="true"><span id="prog-bar" style="width:0%"></span></div>
+    </div>
+    <div class="filters">
+      <div class="filter-row"><span class="filter-label">Thème</span><div class="filter-row" id="f-theme"></div></div>
+      <div class="filter-row"><span class="filter-label">Niveau</span><div class="filter-row" id="f-level"></div></div>
+      <div class="filter-row"><span class="filter-label">Statut</span><div class="filter-row" id="f-status"></div></div>
+      <div class="filter-row">
+        <label class="sr-only" for="q-search">Rechercher une question</label>
+        <input class="search" id="q-search" type="search" placeholder="Rechercher : LBO, BFR, goodwill, TRI…">
+        <button class="btn-sm" id="reveal-all" type="button">Tout déplier</button>
+      </div>
+    </div>
+    <p class="count-line" id="count-line" aria-live="polite"></p>
+    <div class="qlist" id="qlist"></div>
+  </section>
+
+  <!-- Entraînement -->
+  <section class="panel" id="panel-drill" role="tabpanel" aria-labelledby="tab-drill" hidden>
+    <div class="guide" style="margin-bottom:20px">
+      <h2 style="margin-top:0">Entraînement façon entretien</h2>
+      <p>Une question au hasard parmi celles que tu n'as pas encore maîtrisées. Réponds à voix haute, en 1 à 2 minutes, avant d'afficher le corrigé.</p>
+    </div>
+    <div class="drill-bar">
+      <label class="sr-only" for="drill-theme">Thème de l'entraînement</label>
+      <select class="search" id="drill-theme" style="flex:0 1 320px"></select>
+      <button class="btn" id="drill-next" type="button">Question suivante</button>
+    </div>
+    <div id="drill-card"></div>
+  </section>
+
+  <!-- Glossaire -->
+  <section class="panel gloss" id="panel-gloss" role="tabpanel" aria-labelledby="tab-gloss" hidden>
+    <div class="filters">
+      <div class="filter-row">
+        <label class="sr-only" for="g-search">Rechercher un terme</label>
+        <input class="search" id="g-search" type="search" placeholder="Rechercher en français ou en anglais : BFR, accretive, leakage…">
+      </div>
+    </div>
+    <p class="count-line" id="g-count" aria-live="polite"></p>
+    <div class="table-scroll"><table><thead><tr><th>Français</th><th>Anglais</th><th>Thème</th></tr></thead><tbody id="g-body"></tbody></table></div>
+  </section>
+
+  <!-- Fichiers -->
+  <section class="panel" id="panel-files" role="tabpanel" aria-labelledby="tab-files" hidden>
+    <p class="lead" style="margin-bottom:24px;max-width:760px">Chaque fichier contient trois onglets : l'énoncé, une version à compléter (cellules jaunes) et le corrigé entièrement en formules. Commence par le cas n°1. Les fichiers portent ton nom : ils sont personnels.</p>
+    <div class="files">
+      <div class="file-card"><div class="meta">CAS N°1 · NIVEAU 2/3 · 10 MIN</div><h3>Paper LBO</h3><p class="small" style="font-size:15px;color:var(--muted)">Le calcul de dernier tour : structure d'entrée, désendettement, MOIC, TRI et décomposition de la création de valeur.</p><a class="btn" href="/api/download?f=1">Télécharger le fichier Excel</a></div>
+      <div class="file-card"><div class="meta">CAS N°2 · NIVEAU 2/3 · 45 MIN</div><h3>LBO simplifié sur 5 ans</h3><p class="small" style="font-size:15px;color:var(--muted)">Emplois et ressources, compte de résultat, free cash flow, échéancier de dette avec cash sweep et analyse de sensibilité.</p><a class="btn" href="/api/download?f=2">Télécharger le fichier Excel</a></div>
+      <div class="file-card"><div class="meta">CAS N°3 · NIVEAU 3/3 · 1 H 30</div><h3>LBO complet</h3><p class="small" style="font-size:15px;color:var(--muted)">Trois tranches de dette dont une mezzanine PIK, amortissement et cash sweep, test de covenant et table de sensibilité du TRI.</p><a class="btn" href="/api/download?f=3">Télécharger le fichier Excel</a></div>
+    </div>
+  </section>
+
+  <!-- Mode d'emploi -->
+  <section class="panel guide" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <h2 style="margin-top:0">Comment utiliser le kit</h2>
+    <p>Lis la question, réponds à voix haute sans regarder, puis affiche le corrigé. Marque-la « Maîtrisée » si ta réponse était complète, sinon « À revoir ». Le filtre « À revoir » te permet ensuite de ne retravailler que tes points faibles.</p>
+    <table>
+      <thead><tr><th>Niveau</th><th>Ce qu'il demande</th><th>Quand on la pose</th></tr></thead>
+      <tbody>
+        <tr><td>1/3</td><td>Une notion de base, à maîtriser par cœur</td><td>Premier tour, RH, assessment</td></tr>
+        <tr><td>2/3</td><td>Relier plusieurs notions</td><td>Entretien avec un analyste ou un associate</td></tr>
+        <tr><td>3/3</td><td>Calcul de tête ou cas, raisonnement attendu</td><td>Dernier tour, VP ou directeur</td></tr>
+      </tbody>
+    </table>
+    <h2>Un programme sur trois semaines</h2>
+    <ol>
+      <li>Semaine 1 : comptabilité et valorisation, niveaux 1 et 2. Ce sont les bases de toutes les autres questions.</li>
+      <li>Semaine 2 : LBO, M&amp;A ou Transaction Services selon ton métier visé, puis le cas LBO n°1 et le n°2.</li>
+      <li>Semaine 3 : niveaux 3, calcul mental et fit. Termine par l'onglet Entraînement, 10 questions par jour.</li>
+    </ol>
+    <p>Chaque notion est suivie de son équivalent anglais entre parenthèses. Le glossaire les regroupe pour les réviser d'un coup.</p>
+    <p class="small">Ta progression est enregistrée dans ce navigateur : elle ne suit pas d'un appareil à l'autre. Une question, une erreur ou un appareil à changer ? Les coordonnées de contact sont dans les <a href="../mentions-legales.html">mentions légales</a>.</p>
+  </section>
+</main>
+
+<div class="watermark" id="watermark" aria-hidden="true"></div>
+<footer>
+  <div class="wrap">
+    <span>© 2026 Prépa Deal · Accès personnel, limité à 2 appareils. Diffusion interdite.</span>
+    <a href="../mentions-legales.html">Mentions légales</a>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

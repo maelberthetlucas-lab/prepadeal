@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administration – Prépa Deal</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+.adm{max-width:960px;margin:0 auto;padding:24px 24px 88px;display:flex;flex-direction:column;gap:28px}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:6px;flex:1 1 220px;min-width:0}
+.field label{font-weight:600;font-size:14px}
+.field input{height:48px;padding:0 14px;font:inherit;font-size:16px;border:1.5px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink)}
+.msg{font-size:15px;border-radius:8px;padding:12px 14px}
+.msg.err{background:#FDF2EC;color:#7C2D12}
+.msg.ok{background:#E8F3EA;color:#1F4D2B}
+textarea{width:100%;min-height:190px;font:inherit;font-size:15px;padding:12px;border:1.5px solid var(--line);border-radius:8px;background:var(--ground);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--soft)}
+.mini{font:inherit;font-size:13px;font-weight:600;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:36px;margin:2px}
+.tag-off{color:#9A3412;font-weight:600}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <span class="logo">Prépa Deal · Administration</span>
+</header>
+<main class="adm">
+
+  <section class="box" id="lock">
+    <h2 style="font-size:22px">Connexion administrateur</h2>
+    <form class="row" id="f-key">
+      <div class="field"><label for="key">Mot de passe administrateur</label><input id="key" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Entrer</button>
+    </form>
+    <div class="msg err" id="key-err" role="alert" hidden></div>
+  </section>
+
+  <div id="panel" hidden style="display:flex;flex-direction:column;gap:28px">
+    <section class="box">
+      <h2 style="font-size:22px">Donner l'accès à un acheteur</h2>
+      <p class="small">À faire une fois le paiement reçu. Un code personnel est créé : envoie-le à l'acheteur avec le message prêt ci-dessous.</p>
+      <form class="row" id="f-create">
+        <div class="field"><label for="c-name">Prénom et nom</label><input id="c-name" type="text" required></div>
+        <div class="field"><label for="c-email">E-mail de l'acheteur</label><input id="c-email" type="email" required></div>
+        <button class="btn" type="submit">Créer l'accès</button>
+      </form>
+      <div class="msg err" id="c-err" role="alert" hidden></div>
+      <div id="c-out" hidden>
+        <label for="c-msg" style="font-weight:600;font-size:14px">Message à envoyer à l'acheteur</label>
+        <textarea id="c-msg" readonly></textarea>
+        <button class="btn" type="button" id="c-copy" style="margin-top:10px">Copier le message</button>
+      </div>
+    </section>
+
+    <section class="box">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="font-size:22px">Acheteurs <span id="n" class="small"></span></h2>
+        <button class="mini" type="button" id="refresh">Actualiser</button>
+      </div>
+      <div class="msg" id="l-msg" role="status" hidden></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Nom</th><th>E-mail</th><th>Créé le</th><th>Appareils</th><th>Actions</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="5">Chargement…</td></tr></tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var KEY_STORE = "pd_admin_key";
+  var key = "";
+  try { key = sessionStorage.getItem(KEY_STORE) || ""; } catch (e) {}
+  var MAX = 2;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function call(payload) {
+    payload.key = key;
+    return fetch("/api/admin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); });
+  }
+  function show(el, text, cls) { el.textContent = text; el.className = "msg " + (cls || ""); el.hidden = false; }
+
+  function message(name, email, code, isNew) {
+    var first = (name || "").split(" ")[0] || "";
+    return "Salut " + first + ",\n\n" +
+      (isNew ? "Merci pour ton achat ! Voici ton accès au kit Prépa Deal.\n\n" : "Voici ton nouveau code d'accès au kit Prépa Deal.\n\n") +
+      "Lien : " + location.origin + "/connexion.html\n" +
+      "E-mail : " + email + "\n" +
+      "Code d'accès : " + code + "\n\n" +
+      "L'accès est personnel et fonctionne sur 2 appareils maximum (par exemple ton ordinateur et ton téléphone).\n\n" +
+      "Bonne préparation !";
+  }
+
+  function unlock() {
+    call({ action: "list" }).then(function (res) {
+      if (!res.ok) {
+        try { sessionStorage.removeItem(KEY_STORE); } catch (e) {}
+        show(document.getElementById("key-err"), res.d.error || "Erreur.", "err");
+        return;
+      }
+      try { sessionStorage.setItem(KEY_STORE, key); } catch (e) {}
+      document.getElementById("lock").hidden = true;
+      document.getElementById("panel").hidden = false;
+      render(res.d);
+    });
+  }
+
+  function render(d) {
+    MAX = d.maxDevices || 2;
+    var rows = d.buyers || [];
+    document.getElementById("n").textContent = "(" + rows.length + ")";
+    var tb = document.getElementById("rows");
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="5">Aucun acheteur pour l\'instant.</td></tr>'; return; }
+    tb.innerHTML = rows.map(function (b, i) {
+      var date = b.createdAt ? new Date(b.createdAt).toLocaleDateString("fr-FR") : "";
+      return "<tr><td>" + esc(b.name) + (b.revoked ? ' <span class="tag-off">désactivé</span>' : "") + "</td><td>" + esc(b.email) +
+        "</td><td>" + date + "</td><td>" + b.devices + " / " + MAX + "</td><td>" +
+        '<button class="mini" data-a="newcode" data-i="' + i + '">Nouveau code</button>' +
+        '<button class="mini" data-a="reset" data-i="' + i + '">Réinitialiser les appareils</button>' +
+        '<button class="mini" data-a="' + (b.revoked ? "restore" : "revoke") + '" data-i="' + i + '">' + (b.revoked ? "Réactiver" : "Désactiver") + "</button></td></tr>";
+    }).join("");
+    tb.onclick = function (e) {
+      var btn = e.target.closest("button[data-a]"); if (!btn) return;
+      var b = rows[+btn.getAttribute("data-i")], a = btn.getAttribute("data-a");
+      var labels = { newcode: "Créer un nouveau code pour ", reset: "Libérer les appareils de ", revoke: "Désactiver l'accès de ", restore: "Réactiver l'accès de " };
+      if (!confirm(labels[a] + b.email + " ?")) return;
+      call({ action: a, email: b.email }).then(function (res) {
+        var m = document.getElementById("l-msg");
+        if (!res.ok) { show(m, res.d.error || "Erreur.", "err"); return; }
+        if (a === "newcode") {
+          document.getElementById("c-msg").value = message(b.name, b.email, res.d.code, false);
+          document.getElementById("c-out").hidden = false;
+          show(m, "Nouveau code créé pour " + b.email + ". Le message à envoyer est prêt plus haut.", "ok");
+        } else {
+          show(m, { reset: "Appareils libérés : l'acheteur peut se reconnecter.", revoke: "Accès désactivé.", restore: "Accès réactivé." }[a], "ok");
+        }
+        refresh();
+      });
+    };
+  }
+  function refresh() { call({ action: "list" }).then(function (res) { if (res.ok) render(res.d); }); }
+
+  document.getElementById("f-key").addEventListener("submit", function (e) {
+    e.preventDefault(); key = document.getElementById("key").value; unlock();
+  });
+  document.getElementById("refresh").addEventListener("click", refresh);
+  document.getElementById("f-create").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = document.getElementById("c-name").value.trim(), email = document.getElementById("c-email").value.trim();
+    var err = document.getElementById("c-err"); err.hidden = true;
+    call({ action: "create", name: name, email: email }).then(function (res) {
+      if (!res.ok) { show(err, res.d.error || "Erreur.", "err"); return; }
+      document.getElementById("c-msg").value = message(res.d.name, res.d.email, res.d.code, true);
+      document.getElementById("c-out").hidden = false;
+      document.getElementById("f-create").reset();
+      refresh();
+    });
+  });
+  document.getElementById("c-copy").addEventListener("click", function () {
+    var t = document.getElementById("c-msg"); t.select();
+    var done = function () { document.getElementById("c-copy").textContent = "Copié !"; setTimeout(function () { document.getElementById("c-copy").textContent = "Copier le message"; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(done, function () { document.execCommand("copy"); done(); });
+    else { document.execCommand("copy"); done(); }
+  });
+  if (key) unlock();
+})();
+</script>
+</body>
+</html>

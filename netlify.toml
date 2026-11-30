@@ -1,0 +1,24 @@
+[build]
+  publish = "public"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# L'espace membre et l'administration ne doivent pas être indexés.
+[[headers]]
+  for = "/kit/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/connexion.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
